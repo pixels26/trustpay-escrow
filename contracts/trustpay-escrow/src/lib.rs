@@ -455,7 +455,26 @@ impl TrustPayEscrow {
         yield_enabled: bool,
     ) -> u64 {
         client.require_auth();
+        Self::create_project_internal(
+            &env,
+            client,
+            freelancer,
+            arbiter,
+            token,
+            milestone_amounts,
+            yield_enabled,
+        )
+    }
 
+    fn create_project_internal(
+        env: &Env,
+        client: Address,
+        freelancer: Option<Address>,
+        arbiter: Address,
+        token: Address,
+        milestone_amounts: Vec<i128>,
+        yield_enabled: bool,
+    ) -> Result<u64, EscrowError> {
         let mut total_amount: i128 = 0;
         let mut milestones = Vec::new(&env);
         
@@ -492,7 +511,7 @@ impl TrustPayEscrow {
             (0, total_amount)
         };
 
-        let mut arbiters = Vec::new(&env);
+        let mut arbiters = Vec::new(env);
         arbiters.push_back(arbiter.clone());
         let assigned_at = if freelancer.is_some() {
             env.ledger().timestamp()
